@@ -4,7 +4,9 @@ const app = express();
 
 app.use(express.json());
 
+const productRoutes = require("./routes/productRoutes");
 
+app.use("/products", productRoutes);
 
 app.get("/health" , (req , res) => {
     
