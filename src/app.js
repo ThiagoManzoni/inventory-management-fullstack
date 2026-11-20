@@ -8,6 +8,7 @@ const productRoutes = require("./routes/productRoutes");
 
 app.use("/products", productRoutes);
 
+
 app.get("/health" , (req , res) => {
     
     return res.status(200).json({
@@ -15,5 +16,8 @@ app.get("/health" , (req , res) => {
     });
    
 });
+
+const errorHandler = require("./middlewares/errorHandler")
+app.use(errorHandler)
 
 module.exports = app;

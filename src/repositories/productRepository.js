@@ -7,6 +7,27 @@ const createProduct = async (productData) => {
 
 }
 
+const getAllProducts = async () => {
+    const products = await pool.query("SELECT * FROM products ORDER BY id")
+
+    return products.rows;
+}
+
+const updateProduct = async (id , newPrice) => {
+    const result = await pool.query("UPDATE products SET price = $1 WHERE id = $2 RETURNING *" , [newPrice, id])
+
+    return result.rows[0];
+}
+
+const deleteProduct = async (id) => {
+    const result = await pool.query("DELETE FROM products WHERE id = $1 RETURNING *" , [id])
+
+    return result.rows[0];
+}
+
 module.exports = {
-    createProduct
+    createProduct,
+    getAllProducts,
+    updateProduct,
+    deleteProduct,
 };

@@ -5,4 +5,9 @@ const router = Router()
 
 router.post("/" , productController.createProduct);
 
+router.get("/" , productController.getAllProducts);
+
+router.patch("/:id" , productController.updateProduct);
+
+router.delete("/:id" , productController.deleteProduct);
 module.exports = router;
