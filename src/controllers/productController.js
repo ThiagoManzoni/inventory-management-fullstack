@@ -20,6 +20,19 @@ const getAllProducts = async (req , res, next) => {
     }
 }
 
+const getFiltredProductsById = async (req , res , next) => {
+    try {
+       const id = Number(req.params.id);
+
+       const product = await productsService.getFiltredProductsById(id);
+
+       res.status(200).json(product);
+       
+    } catch (error) {
+        next(error)
+    }
+}
+
 const updateProduct = async (req, res, next) => {
     try {
 
@@ -51,4 +64,5 @@ module.exports = {
     getAllProducts,
     updateProduct,
     deleteProduct,
+    getFiltredProductsById,
 }

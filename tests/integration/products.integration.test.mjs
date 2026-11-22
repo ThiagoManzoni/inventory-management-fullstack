@@ -111,11 +111,11 @@ test.each([
     ["PATCH", "/products/999", 404],
     ["DELETE", "/products/999", 404]
 ])("%s returns 404 for a missing product", async (method, url, expectedStatus) => {
-    let response ;
+    let response;
 
     if (method === "PATCH") {
         response = await request(app).patch(url).send({
-            price : 30000
+            price: 30000
         })
     } else {
         response = await request(app).delete(url);
@@ -135,11 +135,11 @@ test.each([
     ["DELETE", "/products/0"],
     ["DELETE", "/products/-5"]
 ])("%s rejects invalid id at %s", async (method, url) => {
-    let response ;
+    let response;
 
     if (method === "PATCH") {
         response = await request(app).patch(url).send({
-            price : 30000
+            price: 30000
         })
     } else {
         response = await request(app).delete(url)
@@ -147,6 +147,32 @@ test.each([
 
     expect(response.statusCode).toBe(400);
     expect(response.body.error).toBe("Invalid id")
+});
+
+test("GET /products/:id returns an existing product", async () => {
+    const result = await pool.query("INSERT INTO products (name , price) VALUES ($1, $2) RETURNING *", ["COMPUTADORA", 40000])
+
+    const productId = result.rows[0].id;
+
+    const response = await request(app).get(`/products/${productId}`)
+
+    expect(response.statusCode).toBe(200);
+
+    expect(response.body.id).toBe(productId);
+    expect(response.body.name).toBe("COMPUTADORA");
+    expect(response.body.price).toBe("40000.00")
+});
+
+test.each([
+    ["/products/999", 404, "Product not found"],
+    ["/products/abc", 400, "Invalid id"],
+    ["/products/0", 400, "Invalid id"],
+    ["/products/-5", 400, "Invalid id"]
+])("GET %s returns HTTP %s", async (url, expectedStatus, expectedError) => {
+    const response = await request(app).get(url);
+
+    expect(response.statusCode).toBe(expectedStatus);
+    expect(response.body.error).toBe(expectedError)
 });
 
 afterAll(async () => {

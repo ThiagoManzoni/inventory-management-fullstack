@@ -19,6 +19,16 @@ const getAllProducts = async () => {
     return product;
 }
 
+const getFiltredProductsById = async (id) => {
+    productValidator.validateId(id);
+
+    const product = await productRepository.getFiltredProductsById(id);
+
+    productValidator.validateProduct(product)
+
+    return product;
+}
+
 const updateProduct = async (id, newPrice) => {
 
     productValidator.validateId(id);
@@ -46,5 +56,6 @@ module.exports = {
     createProduct,
     getAllProducts,
     updateProduct,
-    deleteProduct
+    deleteProduct,
+    getFiltredProductsById
 };
