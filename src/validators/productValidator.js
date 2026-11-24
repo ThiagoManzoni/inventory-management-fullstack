@@ -24,9 +24,25 @@ const validateProduct = (product) => {
     }
 }
 
+const validatePage = (page) => {
+
+    if (!Number.isInteger(page) || page <= 0) {
+        throw new AppError("Invalid page" , 400)
+    }
+
+}
+
+const validateLimit = (limit) => {
+    if (!Number.isInteger(limit) || (limit < 1 || limit > 100 )) {
+        throw new AppError("Invalid limit" , 400)
+    }
+}
+
 module.exports = {
     validateId,
     validatePrice,
     validateName,
     validateProduct,
+    validatePage,
+    validateLimit,
 }

@@ -3,7 +3,7 @@ const productValidator = require("../validators/productValidator")
 
 
 const createProduct = async (productData) => {
-    
+
     productValidator.validateName(productData.name);
 
     productValidator.validatePrice(productData.price)
@@ -13,16 +13,34 @@ const createProduct = async (productData) => {
     return product;
 };
 
-const getAllProducts = async () => {
-    const product = await productRepository.getAllProducts();
+const getAllProducts = async (page, limit) => {
+    productValidator.validatePage(page);
+    productValidator.validateLimit(limit);
 
-    return product;
-}
+    const offset = (page - 1) * limit;
 
-const getFiltredProductsById = async (id) => {
+    const products = await productRepository.getAllProducts(limit, offset);
+    const total = await productRepository.countProducts();
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+        data: products,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1
+        }
+    };
+};
+
+const getProductsById = async (id) => {
     productValidator.validateId(id);
 
-    const product = await productRepository.getFiltredProductsById(id);
+    const product = await productRepository.getProductsById(id);
 
     productValidator.validateProduct(product)
 
@@ -36,7 +54,7 @@ const updateProduct = async (id, newPrice) => {
 
     const product = await productRepository.updateProduct(id, newPrice);
 
-   productValidator.validateProduct(product);
+    productValidator.validateProduct(product);
 
     return product
 }
@@ -57,5 +75,5 @@ module.exports = {
     getAllProducts,
     updateProduct,
     deleteProduct,
-    getFiltredProductsById
+    getProductsById,
 };

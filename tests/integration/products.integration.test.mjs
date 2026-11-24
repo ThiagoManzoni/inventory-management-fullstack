@@ -40,14 +40,20 @@ test("GET /products return all products", async () => {
     const response = await request(app).get("/products")
 
     expect(response.statusCode).toBe(200)
-    expect(Array.isArray(response.body)).toBe(true)
-    expect(response.body.length).toBe(2)
 
-    expect(response.body[0].name).toBe("Keyboard")
-    expect(response.body[1].name).toBe("Mouse")
+    expect(Array.isArray(response.body.data)).toBe(true)
+    expect(response.body.data.length).toBe(2)
 
-    expect(response.body[0].price).toBe("25000.00")
-    expect(response.body[1].price).toBe("15000.00")
+    expect(response.body.data[0].name).toBe("Keyboard")
+    expect(response.body.data[1].name).toBe("Mouse")
+
+    expect(response.body.data[0].price).toBe("25000.00")
+    expect(response.body.data[1].price).toBe("15000.00")
+
+    expect(response.body.pagination.page).toBe(1)
+    expect(response.body.pagination.limit).toBe(10)
+    expect(response.body.pagination.total).toBe(2)
+    expect(response.body.pagination.totalPages).toBe(1)
 })
 
 test("PATCH /products/:id updates a product price", async () => {
@@ -173,6 +179,73 @@ test.each([
 
     expect(response.statusCode).toBe(expectedStatus);
     expect(response.body.error).toBe(expectedError)
+});
+
+test("GET /products returns paginated products", async () => {
+    await pool.query("INSERT INTO products (name,price) VALUES ($1,$2), ($3,$4), ($5,$6), ($7,$8),($9,$10) RETURNING *", ["Telefono", 10000, "Computadora", 15000, "Batidora", 20000, "Auto", 25000, "Moto", 22000])
+
+    const response = await request(app).get("/products?page=2&limit=2");
+
+    expect(response.statusCode).toBe(200)
+
+    expect(response.body.data.length).toBe(2);
+
+    expect(response.body.data[0].id).toBe(3);
+    expect(response.body.data[1].id).toBe(4);
+
+    expect(response.body.pagination.page).toBe(2);
+    expect(response.body.pagination.limit).toBe(2);
+    expect(response.body.pagination.total).toBe(5);
+    expect(response.body.pagination.totalPages).toBe(3);
+    expect(response.body.pagination.hasNextPage).toBe(true);
+    expect(response.body.pagination.hasPreviousPage).toBe(true);
+
+});
+
+test.each([
+    ["/products?page=0", "Invalid page"],
+    ["/products?page=-2", "Invalid page"],
+    ["/products?page=abc", "Invalid page"],
+    ["/products?limit=0", "Invalid limit"],
+    ["/products?limit=101", "Invalid limit"],
+    ["/products?limit=abc", "Invalid limit"]
+])("GET %s rejects invalid pagination", async (url, expectedError) => {
+    const response = await request(app).get(url);
+
+    expect(response.statusCode).toBe(400);
+
+    expect(response.body.error).toBe(expectedError)
+});
+
+test("GET /products returns an empty page when page exceeds totalPages", async () => {
+    await pool.query("INSERT INTO products (name,price) VALUES ($1,$2), ($3,$4), ($5,$6), ($7,$8),($9,$10) RETURNING *", ["Telefono", 10000, "Computadora", 15000, "Batidora", 20000, "Auto", 25000, "Moto", 22000])
+
+    const response = await request(app).get("/products?page=10&limit=2");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data).toEqual([]);
+
+    expect(response.body.pagination.page).toBe(10);
+    expect(response.body.pagination.limit).toBe(2);
+    expect(response.body.pagination.total).toBe(5);
+    expect(response.body.pagination.totalPages).toBe(3);
+    expect(response.body.pagination.hasNextPage).toBe(false);
+    expect(response.body.pagination.hasPreviousPage).toBe(true);
+});
+
+test("GET /products returns empty pagination when no products exist", async () => {
+    const response = await request(app).get("/products");
+
+    expect(response.statusCode).toBe(200)
+
+    expect(response.body.data).toEqual([]);
+
+    expect(response.body.pagination.page).toBe(1);
+    expect(response.body.pagination.limit).toBe(10);
+    expect(response.body.pagination.total).toBe(0);
+    expect(response.body.pagination.totalPages).toBe(0);
+    expect(response.body.pagination.hasNextPage).toBe(false);
+    expect(response.body.pagination.hasPreviousPage).toBe(false);
 });
 
 afterAll(async () => {

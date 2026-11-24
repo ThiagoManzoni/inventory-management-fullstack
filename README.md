@@ -6,62 +6,73 @@ A RESTful API for managing products in an inventory system, built with Node.js, 
 
 Inventory Management API is a backend application designed to manage products through RESTful endpoints.
 
-The application allows clients to:
+The application supports:
 
-- Create new products.
-- Retrieve all registered products.
-- Update product prices.
-- Delete existing products.
-- Validate incoming data.
-- Handle application errors consistently.
+- Creating new products.
+- Retrieving products with pagination.
+- Retrieving a single product by ID.
+- Updating product prices.
+- Deleting products.
+- Validating incoming data.
+- Handling application errors consistently.
 
-The project follows a layered architecture that separates routing, request handling, business logic, validation, and database access.
+The project follows a layered architecture that separates HTTP handling, business logic, validation, and database access.
 
 ## Technologies
 
-- **Node.js:** JavaScript runtime.
-- **Express.js:** Web framework for building REST APIs.
-- **PostgreSQL:** Relational database.
-- **pg:** PostgreSQL client for Node.js.
-- **Vitest:** Unit and integration testing framework.
-- **Supertest:** HTTP endpoint testing.
-- **dotenv:** Environment variable management.
+- **Node.js** — JavaScript runtime.
+- **Express.js** — REST API framework.
+- **PostgreSQL** — Relational database.
+- **pg** — PostgreSQL client.
+- **dotenv** — Environment variable management.
+- **Vitest** — Unit and integration testing.
+- **Supertest** — HTTP endpoint testing.
 
 ## Project Structure
 
 ```text
-src/
-├── config/
-│   └── database.js
-├── controllers/
-│   └── productController.js
-├── errors/
-│   └── AppError.js
-├── middlewares/
-│   └── errorHandler.js
-├── repositories/
-│   └── productRepository.js
-├── routes/
-│   └── productRoutes.js
-├── services/
-│   └── productService.js
-├── validators/
-│   └── productValidator.js
-├── app.js
-└── server.js
-
-tests/
-├── integration/
-└── unit/
+inventory-management-api/
+├── src/
+│   ├── config/
+│   │   └── database.js
+│   ├── controllers/
+│   │   └── productController.js
+│   ├── errors/
+│   │   └── AppError.js
+│   ├── middlewares/
+│   │   └── errorHandler.js
+│   ├── repositories/
+│   │   └── productRepository.js
+│   ├── routes/
+│   │   └── productRoutes.js
+│   ├── services/
+│   │   └── productService.js
+│   ├── validators/
+│   │   └── productValidator.js
+│   ├── app.js
+│   └── server.js
+├── tests/
+│   ├── integration/
+│   │   ├── database.integration.test.mjs
+│   │   ├── health.integration.test.mjs
+│   │   └── products.integration.test.mjs
+│   └── unit/
+│       └── productValidator.test.mjs
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
 ```
 
 ## Installation
 
 ### Prerequisites
 
-- Node.js and npm
-- PostgreSQL
-- Git
+- Node.js and npm.
+- PostgreSQL.
+- Git.
+
+### Setup
 
 Clone the repository:
 
@@ -81,43 +92,54 @@ Install dependencies:
 npm install
 ```
 
-Configure the environment variables before starting the application.
+Configure the environment variables and PostgreSQL databases before starting the server.
 
 ## Environment Variables
+
+The Express API uses port `3001`, while PostgreSQL is configured to use port `3000`.
+
+### Development Environment
 
 Create a `.env` file in the project root:
 
 ```dotenv
 PORT=3001
 DB_HOST=localhost
-DB_PORT=5432
+DB_PORT=3000
 DB_NAME=inventory_management_db
 DB_USER=postgres
 DB_PASSWORD=your_password
 ```
 
-Create a `.env.test` file for the test database:
+### Testing Environment
+
+Create a `.env.test` file:
 
 ```dotenv
 NODE_ENV=test
 PORT=3001
 DB_HOST=localhost
-DB_PORT=5432
+DB_PORT=3000
 DB_NAME=inventory_management_test_db
 DB_USER=postgres
 DB_PASSWORD=your_password
 ```
 
-Update the connection values according to your local PostgreSQL installation.
+Replace `your_password` with the password configured for your local PostgreSQL installation.
 
-Never commit real credentials or local environment files to version control.
+Never commit real credentials or `.env` files to version control.
 
 ## Database Setup
 
-Create two PostgreSQL databases:
+Create the development database:
 
 ```sql
 CREATE DATABASE inventory_management_db;
+```
+
+Create the test database:
+
+```sql
 CREATE DATABASE inventory_management_test_db;
 ```
 
@@ -131,25 +153,27 @@ CREATE TABLE products (
 );
 ```
 
-The application database stores development data.
+The development database stores application data.
 
-The test database is used for integration tests and is cleared during test execution.
+The test database is used exclusively for automated integration testing.
+
+Integration tests truncate the `products` table before execution. Never store production or important data in the test database.
 
 ## Running the Application
 
-Start the server:
+Start the Express server:
 
 ```bash
 npm start
 ```
 
-The default application URL is:
+The API will be available at:
 
 ```text
 http://localhost:3001
 ```
 
-Check the health endpoint:
+### Health Check
 
 ```http
 GET /health
@@ -167,8 +191,10 @@ Expected response:
 
 | Method | Endpoint | Description | Success Status |
 |--------|----------|-------------|----------------|
+| GET | `/health` | Check API health | 200 |
 | POST | `/products` | Create a product | 201 |
-| GET | `/products` | Retrieve all products | 200 |
+| GET | `/products` | Retrieve paginated products | 200 |
+| GET | `/products/:id` | Retrieve a product by ID | 200 |
 | PATCH | `/products/:id` | Update a product price | 200 |
 | DELETE | `/products/:id` | Delete a product | 204 |
 
@@ -198,23 +224,110 @@ Example response:
 }
 ```
 
-### Retrieve Products
+### Retrieve Paginated Products
 
 ```http
-GET /products
+GET /products?page=1&limit=10
+```
+
+Query parameters:
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `page` | Integer | 1 | Page number, starting at 1 |
+| `limit` | Integer | 10 | Products per page, between 1 and 100 |
+
+Example response:
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Keyboard",
+      "price": "25000.00"
+    },
+    {
+      "id": 2,
+      "name": "Mouse",
+      "price": "15000.00"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 2,
+    "totalPages": 1,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}
+```
+
+### Pagination Metadata
+
+- `page`: Current page number.
+- `limit`: Maximum number of products returned per page.
+- `total`: Total number of registered products.
+- `totalPages`: Total number of available pages.
+- `hasNextPage`: Indicates whether another page exists.
+- `hasPreviousPage`: Indicates whether a previous page exists.
+
+Products are ordered by ID in ascending order.
+
+Pagination is implemented using PostgreSQL `LIMIT` and `OFFSET`.
+
+The offset is calculated using:
+
+```text
+offset = (page - 1) * limit
+```
+
+For example:
+
+```http
+GET /products?page=3&limit=5
+```
+
+The API skips the first 10 products and returns up to five products from the third page.
+
+### Empty Pagination Results
+
+When no products exist, the API returns:
+
+```json
+{
+  "data": [],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 0,
+    "totalPages": 0,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}
+```
+
+When the requested page exceeds the available pages, the API returns an empty `data` array with HTTP 200.
+
+### Retrieve Product by ID
+
+```http
+GET /products/1
 ```
 
 Example response:
 
 ```json
-[
-  {
-    "id": 1,
-    "name": "Keyboard",
-    "price": "25000.00"
-  }
-]
+{
+  "id": 1,
+  "name": "Keyboard",
+  "price": "25000.00"
+}
 ```
+
+Returns HTTP 404 if the requested product does not exist.
 
 ### Update Product Price
 
@@ -247,15 +360,31 @@ Example response:
 DELETE /products/1
 ```
 
-Expected response:
+Successful response:
 
 ```text
 204 No Content
 ```
 
+No response body is returned.
+
+## Validation
+
+The API validates incoming data before executing database operations.
+
+| Field | Validation |
+|-------|------------|
+| Product name | Must be a non-empty string |
+| Product price | Must be a finite number greater than zero |
+| Product ID | Must be a positive integer |
+| Page | Must be a positive integer |
+| Limit | Must be an integer between 1 and 100 |
+
+Invalid input returns HTTP 400.
+
 ## Error Handling
 
-The API uses centralized error handling and custom application errors.
+The application uses a custom `AppError` class and centralized Express error middleware.
 
 | Status | Description |
 |--------|-------------|
@@ -263,7 +392,7 @@ The API uses centralized error handling and custom application errors.
 | 404 | Product not found |
 | 500 | Internal server error |
 
-Example error response:
+Example validation error:
 
 ```json
 {
@@ -271,44 +400,122 @@ Example error response:
 }
 ```
 
+Example resource error:
+
+```json
+{
+  "error": "Product not found"
+}
+```
+
+Unexpected server errors return a generic message to avoid exposing internal implementation details.
+
+## Architecture
+
+The application follows a layered architecture based on separation of concerns.
+
+### Routes
+
+Define API endpoints and associate them with controllers.
+
+### Controllers
+
+Receive HTTP requests, parse route and query parameters, call services, and return HTTP responses.
+
+### Services
+
+Coordinate business operations, validation, and pagination logic.
+
+### Validators
+
+Provide reusable functions for validating product data and pagination parameters.
+
+### Repositories
+
+Execute parameterized SQL queries against PostgreSQL.
+
+### Middlewares
+
+Centralize error handling and HTTP error responses.
+
+### Request Flow
+
+```text
+HTTP Request
+    |
+    v
+Routes
+    |
+    v
+Controllers
+    |
+    v
+Services
+    |
+    +----> Validators
+    |
+    v
+Repositories
+    |
+    v
+PostgreSQL
+```
+
 ## Testing
 
-The project includes unit and integration tests using Vitest and Supertest.
+The application uses Vitest and Supertest for automated testing.
 
-Run the complete test suite:
+### Run All Tests
 
 ```bash
 npm test
 ```
 
-Run unit tests:
+### Run Unit Tests
 
 ```bash
 npm test -- tests/unit/productValidator.test.mjs
 ```
 
-Run product integration tests:
+### Run Product Integration Tests
 
 ```bash
 npm test -- tests/integration/products.integration.test.mjs
 ```
 
-The test suite currently contains 43 passing tests covering product operations, input validation, database connectivity, and HTTP responses.
+### Test Coverage Areas
 
-Integration tests use a dedicated PostgreSQL test database to avoid modifying development data.
+The test suite verifies:
 
-## Architecture
+- Product creation.
+- Product retrieval.
+- Product retrieval by ID.
+- Product price updates.
+- Product deletion.
+- Product input validation.
+- HTTP 400 and 404 responses.
+- Paginated product retrieval.
+- Pagination metadata.
+- Invalid page and limit parameters.
+- Empty inventory.
+- Requests for pages beyond the available range.
+- Database connectivity.
+- API health.
 
-The application follows a layered architecture:
+Integration tests use the dedicated `inventory_management_test_db` database.
 
-1. **Routes:** Define API endpoints.
-2. **Controllers:** Handle HTTP requests and responses.
-3. **Services:** Coordinate business operations.
-4. **Validators:** Validate input data and business constraints.
-5. **Repositories:** Execute database queries.
-6. **Middlewares:** Handle application errors consistently.
+## Development Practices
 
-This separation improves maintainability, testability, and code organization.
+The project applies:
+
+- Separation of concerns.
+- Layered architecture.
+- Single Responsibility Principle.
+- DRY principles.
+- Test-Driven Development.
+- Parameterized SQL queries.
+- Centralized error handling.
+- Automated unit and integration tests.
 
 ## License
 

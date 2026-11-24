@@ -7,13 +7,14 @@ const createProduct = async (productData) => {
 
 }
 
-const getAllProducts = async () => {
-    const products = await pool.query("SELECT * FROM products ORDER BY id")
+const getAllProducts = async (limit,offset) => {
+    const products = await pool.query("SELECT * FROM products ORDER BY id LIMIT $1 OFFSET $2" , [limit,offset])
+    
 
     return products.rows;
 }
 
-const getFiltredProductsById = async (id) => {
+const getProductsById = async (id) => {
     const product = await pool.query("SELECT * FROM products WHERE id = $1" , [id])
 
     return product.rows[0];
@@ -31,10 +32,17 @@ const deleteProduct = async (id) => {
     return result.rows[0];
 }
 
+const countProducts = async () => {
+    const totalProducts = await pool.query("SELECT COUNT (*)::int AS total FROM products")
+
+    return totalProducts.rows[0].total;
+};
+
 module.exports = {
     createProduct,
     getAllProducts,
     updateProduct,
     deleteProduct,
-    getFiltredProductsById,
+    getProductsById,
+    countProducts,
 };

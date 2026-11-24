@@ -1,6 +1,6 @@
 const productsService = require("../services/productService")
 
-const createProduct = async (req , res , next) => {
+const createProduct = async (req, res, next) => {
     try {
         const product = await productsService.createProduct(req.body);
 
@@ -10,9 +10,13 @@ const createProduct = async (req , res , next) => {
     }
 }
 
-const getAllProducts = async (req , res, next) => {
+const getAllProducts = async (req, res, next) => {
     try {
-        const products = await productsService.getAllProducts();
+
+        const page = Number(req.query.page ?? 1);
+        const limit = Number(req.query.limit ?? 10);
+
+        const products = await productsService.getAllProducts(page, limit);
 
         res.status(200).json(products)
     } catch (error) {
@@ -20,14 +24,14 @@ const getAllProducts = async (req , res, next) => {
     }
 }
 
-const getFiltredProductsById = async (req , res , next) => {
+const getProductsById = async (req, res, next) => {
     try {
-       const id = Number(req.params.id);
+        const id = Number(req.params.id);
 
-       const product = await productsService.getFiltredProductsById(id);
+        const product = await productsService.getProductsById(id);
 
-       res.status(200).json(product);
-       
+        res.status(200).json(product);
+
     } catch (error) {
         next(error)
     }
@@ -39,7 +43,7 @@ const updateProduct = async (req, res, next) => {
         const id = Number(req.params.id);
         const price = req.body.price;
 
-        const product = await productsService.updateProduct(id , price)
+        const product = await productsService.updateProduct(id, price)
 
         res.status(200).json(product)
     } catch (error) {
@@ -51,10 +55,10 @@ const deleteProduct = async (req, res, next) => {
     try {
         const id = Number(req.params.id)
 
-        const product = await productsService.deleteProduct(id);
+        await productsService.deleteProduct(id);
 
         res.status(204).send();
-    }catch(error) {
+    } catch (error) {
         next(error)
     }
 }
@@ -64,5 +68,5 @@ module.exports = {
     getAllProducts,
     updateProduct,
     deleteProduct,
-    getFiltredProductsById,
+    getProductsById,
 }

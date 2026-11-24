@@ -7,7 +7,7 @@ router.post("/" , productController.createProduct);
 
 router.get("/" , productController.getAllProducts);
 
-router.get("/:id" , productController.getFiltredProductsById)
+router.get("/:id" , productController.getProductsById)
 
 router.patch("/:id" , productController.updateProduct);
 
