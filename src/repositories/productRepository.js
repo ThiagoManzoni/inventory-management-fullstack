@@ -7,8 +7,11 @@ const createProduct = async (productData) => {
 
 }
 
-const getAllProducts = async (limit,offset) => {
-    const products = await pool.query("SELECT * FROM products ORDER BY id LIMIT $1 OFFSET $2" , [limit,offset])
+const getAllProducts = async (limit,offset , search) => {
+
+    const searchPattern = `%${search}%`;
+
+    const products = await pool.query("SELECT * FROM products WHERE name ILIKE $1 ORDER BY id LIMIT $2 OFFSET $3" , [searchPattern,limit,offset])
     
 
     return products.rows;
@@ -32,8 +35,11 @@ const deleteProduct = async (id) => {
     return result.rows[0];
 }
 
-const countProducts = async () => {
-    const totalProducts = await pool.query("SELECT COUNT (*)::int AS total FROM products")
+const countProducts = async (search) => {
+
+    const searchPattern = `%${search}%`
+
+    const totalProducts = await pool.query("SELECT COUNT (*)::int AS total FROM products WHERE name ILIKE $1" , [searchPattern])
 
     return totalProducts.rows[0].total;
 };

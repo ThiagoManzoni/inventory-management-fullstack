@@ -13,14 +13,15 @@ const createProduct = async (productData) => {
     return product;
 };
 
-const getAllProducts = async (page, limit) => {
+const getAllProducts = async (page, limit , search = "") => {
     productValidator.validatePage(page);
     productValidator.validateLimit(limit);
+    productValidator.validateSearch(search)
 
     const offset = (page - 1) * limit;
 
-    const products = await productRepository.getAllProducts(limit, offset);
-    const total = await productRepository.countProducts();
+    const products = await productRepository.getAllProducts(limit, offset , search);
+    const total = await productRepository.countProducts(search);
 
     const totalPages = Math.ceil(total / limit);
 

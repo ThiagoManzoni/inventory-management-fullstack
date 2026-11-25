@@ -38,6 +38,12 @@ const validateLimit = (limit) => {
     }
 }
 
+const validateSearch = (search) => {
+    if (typeof search !== "string") {
+        throw new AppError("Invalid search", 400)
+    }
+};
+
 module.exports = {
     validateId,
     validatePrice,
@@ -45,4 +51,5 @@ module.exports = {
     validateProduct,
     validatePage,
     validateLimit,
+    validateSearch
 }

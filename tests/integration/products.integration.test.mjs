@@ -248,6 +248,63 @@ test("GET /products returns empty pagination when no products exist", async () =
     expect(response.body.pagination.hasPreviousPage).toBe(false);
 });
 
+test("GET /products filters products by name", async () => {
+    await pool.query("INSERT INTO products (name,price) VALUES ($1,$2), ($3,$4), ($5,$6), ($7,$8),($9,$10)", ["Keyboard", 10000, "Mouse", 15000, "Mechanical Keyboard", 20000, "Monitor", 25000, "Wireless Keypad", 22000])
+
+    const response = await request(app).get("/products?search=key&page=1&limit=10")
+
+    expect(response.statusCode).toBe(200)
+
+    expect(response.body.data.length).toBe(3)
+
+    expect(response.body.data[0].name).toBe("Keyboard")
+    expect(response.body.data[1].name).toBe("Mechanical Keyboard")
+    expect(response.body.data[2].name).toBe("Wireless Keypad")
+
+    expect(response.body.pagination.page).toBe(1);
+    expect(response.body.pagination.limit).toBe(10);
+    expect(response.body.pagination.total).toBe(3);
+    expect(response.body.pagination.totalPages).toBe(1);
+    expect(response.body.pagination.hasNextPage).toBe(false);
+    expect(response.body.pagination.hasPreviousPage).toBe(false);
+});
+
+test("GET /products returns empty results when search has no matches", async () => {
+
+    await pool.query("INSERT INTO products(name , price) VALUES ($1, $2) , ($3, $4)", ["Keyboard", 35000, "Mouse", 4000])
+
+    const response = await request(app).get("/products?search=tablet")
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data).toEqual([]);
+    expect(response.body.pagination.total).toBe(0);
+    expect(response.body.pagination.totalPages).toBe(0);
+    expect(response.body.pagination.hasNextPage).toBe(false);
+    expect(response.body.pagination.hasPreviousPage).toBe(false);
+});
+
+test("GET /products performs case-insensitive search", async () => {
+    await pool.query("INSERT INTO products (name,price) VALUES ($1,$2), ($3,$4), ($5,$6), ($7,$8)", ["Keyboard", 10000, "KEYBOARD GAMING", 15000, "Mechanical keyboard", 20000, "Mouse", 25000])
+
+    const response = await request(app).get("/products?search=KEYBOARD")
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.length).toBe(3);
+    expect(response.body.data[0].name).toBe("Keyboard")
+    expect(response.body.data[1].name).toBe("KEYBOARD GAMING")
+    expect(response.body.data[2].name).toBe("Mechanical keyboard")
+
+    expect(response.body.pagination.total).toBe(3)
+});
+
+test("GET /products rejects invalid search parameter", async () => {
+    const response = await request(app)
+        .get("/products?search[]=keyboard");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.error).toBe("Invalid search");
+});
+
 afterAll(async () => {
     await pool.end();
 });
