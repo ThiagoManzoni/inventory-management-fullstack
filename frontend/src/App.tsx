@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react";
-
-type Product = {
-  id: number;
-  name: string;
-  price: string;
-};
-
-type ProductsResponse = {
-  data: Product[];
-};
+import Pagination from "./components/Pagination";
+import type { Product, ProductsResponse, PaginationInfo } from "./types/product";
+import ProductList from "./components/ProductList"
+import ProductSearch from "./components/ProductSearch";
 
 function App() {
 
@@ -17,6 +11,8 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationInfo | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,7 +23,7 @@ function App() {
     const loadProducts = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/products?search=${encodeURIComponent(debouncedSearch)}`,
+          `http://localhost:3001/products?search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=1`,
           {
             signal: controller.signal
           }
@@ -40,6 +36,7 @@ function App() {
         const result: ProductsResponse = await response.json();
 
         setProducts(result.data);
+        setPagination(result.pagination);
 
       } catch (error) {
 
@@ -65,7 +62,7 @@ function App() {
     return () => controller.abort();
 
 
-  }, [debouncedSearch]);
+  }, [debouncedSearch, page]);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -79,8 +76,12 @@ function App() {
     <main>
       <h1>Inventory Management</h1>
 
-      <input type="text" value={search} onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search products"
+      <ProductSearch
+        search={search}
+        onSearchChange={(value) => {
+            setSearch(value);
+            setPage(1)
+        }}
       />
 
       {loading && <p>Loading products...</p>}
@@ -90,16 +91,14 @@ function App() {
       {!loading && !error && (
         <div>
 
-          {products.map((product) => (
+          <ProductList products={products}></ProductList>
 
-            <div key={product.id}>
-              <h2>Product name : {product.name}</h2>
-              <p>Product price : {product.price}</p>
-            </div>
-
-          ))}
-
-          {products.length === 0 && <p>No products found</p>}
+          {pagination && (
+            <Pagination
+              pagination={pagination}
+              onPageChange={setPage}
+            />
+          )}
         </div>
       )}
 
