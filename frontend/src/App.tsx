@@ -3,6 +3,7 @@ import Pagination from "./components/Pagination";
 import type { Product, ProductsResponse, PaginationInfo } from "./types/product";
 import ProductList from "./components/ProductList"
 import ProductSearch from "./components/ProductSearch";
+import { ProductForm } from "./components/ProductForm";
 
 function App() {
 
@@ -13,6 +14,7 @@ function App() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -23,7 +25,7 @@ function App() {
     const loadProducts = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/products?search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=1`,
+          `http://localhost:3001/products?search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=2`,
           {
             signal: controller.signal
           }
@@ -62,7 +64,12 @@ function App() {
     return () => controller.abort();
 
 
-  }, [debouncedSearch, page]);
+  }, [debouncedSearch, page, refreshKey]);
+
+  const handleProductCreated = () => {
+    setPage(1);
+    setRefreshKey((previous) => previous + 1)
+  }
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -101,6 +108,8 @@ function App() {
           )}
         </div>
       )}
+
+      <ProductForm onProductCreated={handleProductCreated}></ProductForm>
 
     </main>
   );
