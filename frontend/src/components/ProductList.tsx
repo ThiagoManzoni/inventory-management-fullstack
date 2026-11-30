@@ -3,14 +3,15 @@ import ProductCard from "./ProductCard";
 
 type ProductListProps = {
     products: Product[];
+    onProductUpdated: () => void
 };
 
-function ProductList({ products }: ProductListProps) {
+function ProductList({ products , onProductUpdated }: ProductListProps) {
     return (
         <div>
             {products.map((product) => (
 
-                <ProductCard key={product.id} product={product}></ProductCard>
+                <ProductCard key={product.id} product={product} onProductUpdated={onProductUpdated}></ProductCard>
 
             ))}
             {products.length === 0 && (

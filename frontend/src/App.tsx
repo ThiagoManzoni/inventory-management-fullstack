@@ -16,6 +16,10 @@ function App() {
   const [pagination, setPagination] = useState<PaginationInfo | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
+  const handleProductUpdated = () => {
+    setRefreshKey((previous) => previous + 1)
+  }
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -98,7 +102,7 @@ function App() {
       {!loading && !error && (
         <div>
 
-          <ProductList products={products}></ProductList>
+          <ProductList products={products} onProductUpdated={handleProductUpdated}></ProductList>
 
           {pagination && (
             <Pagination
