@@ -41,6 +41,12 @@ function App() {
 
         const result: ProductsResponse = await response.json();
 
+        if (page > result.pagination.totalPages) {
+          const lastPage = Math.max(1, result.pagination.totalPages)
+          setPage(lastPage);
+          return;
+        }
+
         setProducts(result.data);
         setPagination(result.pagination);
 
@@ -75,6 +81,10 @@ function App() {
     setRefreshKey((previous) => previous + 1)
   }
 
+  const handleProductDeleted = () => {
+    setRefreshKey((previous) => previous + 1)
+  }
+
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       setDebouncedSearch(search);
@@ -90,8 +100,8 @@ function App() {
       <ProductSearch
         search={search}
         onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1)
+          setSearch(value);
+          setPage(1)
         }}
       />
 
@@ -102,7 +112,7 @@ function App() {
       {!loading && !error && (
         <div>
 
-          <ProductList products={products} onProductUpdated={handleProductUpdated}></ProductList>
+          <ProductList products={products} onProductUpdated={handleProductUpdated} onProductDeleted={handleProductDeleted}></ProductList>
 
           {pagination && (
             <Pagination
