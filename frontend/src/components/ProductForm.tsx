@@ -1,7 +1,7 @@
 
 import { useRef, useState } from "react";
 import type { SubmitEvent } from "react";
-
+import { createProduct } from "../services/productService";
 export type ProductFormProps = {
     onProductCreated: () => void;
 };
@@ -44,24 +44,17 @@ export const ProductForm = ({ onProductCreated }: ProductFormProps) => {
             return;
         }
 
+        const product = {
+            name : name.trim(),
+            price : numericPrice,
+        }
+
         submittingRef.current = true;
         setIsSubmitting(true);
 
         try {
-            const response = await fetch("http://localhost:3001/products", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    name: name.trim(),
-                    price: numericPrice
-                })
-            });
-
-            if (!response.ok) {
-                throw new Error("Failed to create product");
-            }
+            
+            await createProduct(product);
 
             setName("");
             setPrice("");

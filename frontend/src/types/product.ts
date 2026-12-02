@@ -17,3 +17,8 @@ export type ProductsResponse = {
     data: Product[];
     pagination: PaginationInfo;
 };
+
+export type CreateProductInput = {
+    name : string ;
+    price : number;
+}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Product } from "../types/product";
 import type { SubmitEvent } from "react";
-
+import { updateProduct } from "../services/productService";
 type ProductEditFormProps = {
     product: Product;
     onProductUpdated: () => void;
@@ -31,24 +31,10 @@ export const ProductEditForm = ({ product, onProductUpdated }: ProductEditFormPr
 
         try {
 
-            const response = await fetch(`http://localhost:3001/products/${product.id}`, {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    price: numericPrice,
-                })
-            })
+            const updatedProduct: Product = await updateProduct(product.id, numericPrice)
 
-            if (!response.ok) {
-                throw new Error("Failed to update product");
-            }
-
-            const updatedProduct: Product = await response.json();
-
-            console.log(updatedProduct.price);
-
+            console.log(updatedProduct.price)
+            
             onProductUpdated();
 
         } catch (error) {
@@ -61,9 +47,6 @@ export const ProductEditForm = ({ product, onProductUpdated }: ProductEditFormPr
         } finally {
             setIsSubmitting(false)
         }
-
-        console.log(product.id);
-        console.log(numericPrice)
 
     }
 
