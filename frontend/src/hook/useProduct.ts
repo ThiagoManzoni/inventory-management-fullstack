@@ -1,16 +1,43 @@
 import { useState, useEffect } from "react"
 import { getProducts } from "../services/productService";
 import type { PaginationInfo, Product, ProductsResponse } from "../types/product";
-export const useProducts = (debouncedSearch: string) => {
+
+export const useProducts = () => {
+
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [page, setPage] = useState(1);
     const [pagination, setPagination] = useState<PaginationInfo | null>(null);
     const [refreshKey, setRefreshKey] = useState(0);
+    const [search, setSearch] = useState("");
+    const [debouncedSearch, setDebouncedSearch] = useState("");
+
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            setDebouncedSearch(search);
+        }, 500);
+
+        return () => clearTimeout(timeoutId);
+    }, [search]);
+
 
     const refreshProducts = () => {
         setRefreshKey((previous) => previous + 1)
+    }
+
+    const changePage = (newPage: number): void => {
+
+        if (Number.isInteger(newPage) && newPage >= 1) {
+
+            setPage(newPage);
+
+        }
+    }
+
+    const changeSearch = (value : string) => {
+        setSearch(value);
+        changePage(1);
     }
 
     useEffect(() => {
@@ -68,7 +95,9 @@ export const useProducts = (debouncedSearch: string) => {
         error,
         page,
         pagination,
-        setPage,
+        search,
+        changeSearch,
+        changePage,
         refreshProducts
     }
 }

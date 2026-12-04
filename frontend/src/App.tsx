@@ -1,29 +1,27 @@
-import { useEffect, useState } from "react";
 import Pagination from "./components/Pagination";
 import ProductList from "./components/ProductList"
 import ProductSearch from "./components/ProductSearch";
 import { ProductForm } from "./components/ProductForm";
 import { useProducts } from "./hook/useProduct";
 function App() {
-  
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
- 
+
   const {
     products,
     loading,
     error,
     pagination,
-    setPage,
+    search,
+    changeSearch,
+    changePage,
     refreshProducts
-  } = useProducts(debouncedSearch);
+  } = useProducts();
 
   const handleProductUpdated = () => {
     refreshProducts();
   }
 
   const handleProductCreated = () => {
-    setPage(1);
+    changePage(1);
     refreshProducts();
   }
 
@@ -31,24 +29,13 @@ function App() {
     refreshProducts();
   }
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      setDebouncedSearch(search);
-    }, 500);
-
-    return () => clearTimeout(timeoutId);
-  }, [search]);
-
   return (
     <main>
       <h1>Inventory Management</h1>
 
       <ProductSearch
         search={search}
-        onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1)
-        }}
+        onSearchChange={changeSearch}
       />
 
       {loading && <p>Loading products...</p>}
@@ -63,7 +50,7 @@ function App() {
           {pagination && (
             <Pagination
               pagination={pagination}
-              onPageChange={setPage}
+              onPageChange={changePage}
             />
           )}
         </div>

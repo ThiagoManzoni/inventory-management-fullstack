@@ -48,7 +48,7 @@ describe("useProducts", () => {
 
         vi.mocked(getProducts).mockResolvedValue(response);
 
-        const { result } = renderHook(() => useProducts(""));
+        const { result } = renderHook(() => useProducts());
 
         await waitFor(() => {
             expect(result.current.loading).toBe(false);
@@ -77,13 +77,14 @@ describe("useProducts", () => {
                 })
         );
 
-        const { result } = renderHook(() => useProducts(""));
+        const { result } = renderHook(() => useProducts());
 
         expect(result.current.products).toEqual([]);
         expect(result.current.loading).toBe(true);
         expect(result.current.error).toBeNull();
         expect(result.current.page).toBe(1);
         expect(result.current.pagination).toBeNull();
+        expect(result.current.search).toBe("");
 
         await act(async () => {
             resolveRequest(createResponse(1, ["Keyboard"], 1));
@@ -97,7 +98,7 @@ describe("useProducts", () => {
             new Error("Failed to get products")
         );
 
-        const { result } = renderHook(() => useProducts(""));
+        const { result } = renderHook(() => useProducts());
 
         await waitFor(() => {
             expect(result.current.loading).toBe(false);
@@ -110,7 +111,7 @@ describe("useProducts", () => {
     it("should handle unexpected errors", async () => {
         vi.mocked(getProducts).mockRejectedValue("Unexpected failure");
 
-        const { result } = renderHook(() => useProducts(""));
+        const { result } = renderHook(() => useProducts());
 
         await waitFor(() => {
             expect(result.current.loading).toBe(false);
@@ -138,14 +139,14 @@ describe("useProducts", () => {
             .mockResolvedValueOnce(firstPage)
             .mockResolvedValueOnce(secondPage);
 
-        const { result } = renderHook(() => useProducts(""));
+        const { result } = renderHook(() => useProducts());
 
         await waitFor(() => {
             expect(result.current.products[0]?.name).toBe("Keyboard");
         });
 
         act(() => {
-            result.current.setPage(2);
+            result.current.changePage(2);
         });
 
         await waitFor(() => {
@@ -178,7 +179,7 @@ describe("useProducts", () => {
             .mockResolvedValueOnce(initialResponse)
             .mockResolvedValueOnce(refreshedResponse);
 
-        const { result } = renderHook(() => useProducts(""));
+        const { result } = renderHook(() => useProducts());
 
         await waitFor(() => {
             expect(result.current.products).toHaveLength(1);
@@ -196,7 +197,7 @@ describe("useProducts", () => {
         expect(getProducts).toHaveBeenCalledTimes(2);
     });
 
-    it("should reload products when search changes", async () => {
+    it("should reload products after the search debounce", async () => {
         const initialResponse = createResponse(
             1,
             ["Keyboard", "Mouse"],
@@ -213,27 +214,23 @@ describe("useProducts", () => {
             .mockResolvedValueOnce(initialResponse)
             .mockResolvedValueOnce(filteredResponse);
 
-        const { result, rerender } = renderHook(
-            ({ search }: { search: string }) => useProducts(search),
-            {
-                initialProps: {
-                    search: ""
-                }
-            }
-        );
+        const { result } = renderHook(() => useProducts());
 
         await waitFor(() => {
             expect(result.current.products).toHaveLength(2);
         });
 
-        rerender({
-            search: "Mouse"
+        act(() => {
+            result.current.changeSearch("Mouse");
         });
+
+        expect(result.current.search).toBe("Mouse");
+        expect(getProducts).toHaveBeenCalledTimes(1);
 
         await waitFor(() => {
             expect(result.current.products).toHaveLength(1);
             expect(result.current.products[0].name).toBe("Mouse");
-        });
+        }, { timeout: 2000 });
 
         expect(getProducts).toHaveBeenLastCalledWith(
             "Mouse",
@@ -241,6 +238,25 @@ describe("useProducts", () => {
             2,
             expect.any(AbortSignal)
         );
+    });
+
+    it("should update search immediately", async () => {
+        vi.mocked(getProducts).mockResolvedValue(
+            createResponse(1, ["Keyboard"], 1)
+        );
+
+        const { result } = renderHook(() => useProducts());
+
+        await waitFor(() => {
+            expect(result.current.loading).toBe(false);
+        });
+
+        act(() => {
+            result.current.changeSearch("Keyboard");
+        });
+
+        expect(result.current.search).toBe("Keyboard");
+        expect(getProducts).toHaveBeenCalledTimes(1);
     });
 
     it("should navigate to the last valid page", async () => {
@@ -267,14 +283,14 @@ describe("useProducts", () => {
             .mockResolvedValueOnce(invalidPageResponse)
             .mockResolvedValueOnce(lastValidPage);
 
-        const { result } = renderHook(() => useProducts(""));
+        const { result } = renderHook(() => useProducts());
 
         await waitFor(() => {
             expect(result.current.loading).toBe(false);
         });
 
         act(() => {
-            result.current.setPage(3);
+            result.current.changePage(3);
         });
 
         await waitFor(() => {
@@ -290,7 +306,7 @@ describe("useProducts", () => {
 
         vi.mocked(getProducts).mockResolvedValue(emptyResponse);
 
-        const { result } = renderHook(() => useProducts(""));
+        const { result } = renderHook(() => useProducts());
 
         await waitFor(() => {
             expect(result.current.loading).toBe(false);
@@ -313,7 +329,7 @@ describe("useProducts", () => {
             }
         );
 
-        const { unmount } = renderHook(() => useProducts(""));
+        const { unmount } = renderHook(() => useProducts());
 
         expect(capturedSignal).toBeDefined();
         expect(capturedSignal?.aborted).toBe(false);
@@ -323,7 +339,7 @@ describe("useProducts", () => {
         expect(capturedSignal?.aborted).toBe(true);
     });
 
-    it("should abort the previous request when the search changes", () => {
+    it("should abort the previous request when the search changes", async () => {
         const signals: AbortSignal[] = [];
 
         vi.mocked(getProducts).mockImplementation(
@@ -334,28 +350,93 @@ describe("useProducts", () => {
             }
         );
 
-        const { rerender, unmount } = renderHook(
-            ({ search }: { search: string }) => useProducts(search),
-            {
-                initialProps: {
-                    search: ""
-                }
-            }
-        );
+        const { result, unmount } = renderHook(() => useProducts());
 
         expect(signals).toHaveLength(1);
         expect(signals[0].aborted).toBe(false);
 
-        rerender({
-            search: "Keyboard"
+        act(() => {
+            result.current.changeSearch("Keyboard");
         });
 
-        expect(signals).toHaveLength(2);
+        await waitFor(() => {
+            expect(signals).toHaveLength(2);
+        }, { timeout: 2000 });
+
         expect(signals[0].aborted).toBe(true);
         expect(signals[1].aborted).toBe(false);
 
         unmount();
 
         expect(signals[1].aborted).toBe(true);
+    });
+
+    it("should change to a valid page", async () => {
+        vi.mocked(getProducts).mockResolvedValue(
+            createResponse(1, ["Keyboard", "Mouse"], 4)
+        );
+
+        const { result } = renderHook(() => useProducts());
+
+        await waitFor(() => {
+            expect(result.current.loading).toBe(false);
+        });
+
+        act(() => {
+            result.current.changePage(2);
+        });
+
+        await waitFor(() => {
+            expect(result.current.page).toBe(2);
+            expect(getProducts).toHaveBeenCalledTimes(2);
+        });
+
+        expect(getProducts).toHaveBeenLastCalledWith(
+            "",
+            2,
+            2,
+            expect.any(AbortSignal)
+        );
+    });
+
+    it.each([0, -1, -5, 2.5, NaN, Infinity])(
+        "should reject invalid page %s",
+        async (invalidPage) => {
+            vi.mocked(getProducts).mockResolvedValue(
+                createResponse(1, ["Keyboard"], 1)
+            );
+
+            const { result } = renderHook(() => useProducts());
+
+            await waitFor(() => {
+                expect(result.current.loading).toBe(false);
+            });
+
+            act(() => {
+                result.current.changePage(invalidPage);
+            });
+
+            expect(result.current.page).toBe(1);
+            expect(getProducts).toHaveBeenCalledTimes(1);
+        }
+    );
+
+    it("should not reload products when selecting the current page", async () => {
+        vi.mocked(getProducts).mockResolvedValue(
+            createResponse(1, ["Keyboard"], 1)
+        );
+
+        const { result } = renderHook(() => useProducts());
+
+        await waitFor(() => {
+            expect(result.current.loading).toBe(false);
+        });
+
+        act(() => {
+            result.current.changePage(1);
+        });
+
+        expect(result.current.page).toBe(1);
+        expect(getProducts).toHaveBeenCalledTimes(1);
     });
 });
