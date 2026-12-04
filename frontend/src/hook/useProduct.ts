@@ -25,8 +25,9 @@ export const useProducts = (debouncedSearch: string) => {
 
                 const result: ProductsResponse = await getProducts(debouncedSearch, page, 2, controller.signal)
 
-                if (page > result.pagination.totalPages) {
-                    const lastPage = Math.max(1, result.pagination.totalPages)
+                const lastPage = Math.max(1, result.pagination.totalPages);
+
+                if (page > lastPage) {
                     setPage(lastPage);
                     return;
                 }
