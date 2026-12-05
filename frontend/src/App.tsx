@@ -38,16 +38,29 @@ function App() {
         onSearchChange={changeSearch}
       />
 
+      {products.length === 0 && !loading && !error && (
+        <p>No products found</p>
+      )}
+
       {loading && <p>Loading products...</p>}
 
-      {error && <p>{error}</p>}
+      {!loading && error && (
+        <div>
+          <p>{error}</p>
+          <button onClick={refreshProducts}>Retry</button>
+        </div>
+      )}
 
       {!loading && !error && (
         <div>
 
-          <ProductList products={products} onProductUpdated={handleProductUpdated} onProductDeleted={handleProductDeleted}></ProductList>
+        {products.length !== 0 && (
+          <div>
+            <ProductList products={products} onProductUpdated={handleProductUpdated} onProductDeleted={handleProductDeleted}></ProductList>
+          </div>
+        )} 
 
-          {pagination && (
+          {pagination && pagination.totalPages > 0 &&(
             <Pagination
               pagination={pagination}
               onPageChange={changePage}

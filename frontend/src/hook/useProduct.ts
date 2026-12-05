@@ -12,6 +12,7 @@ export const useProducts = () => {
     const [refreshKey, setRefreshKey] = useState(0);
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
+    
 
     useEffect(() => {
         const timeoutId = setTimeout(() => {
