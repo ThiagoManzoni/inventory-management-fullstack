@@ -1,5 +1,20 @@
 import type { ProductsResponse, CreateProductInput, Product } from "../types/product";
 
+
+const httpError = async (response : Response , fallbackMessage : string) : Promise<never> => {
+    let info: unknown = null;
+    try {
+        info = await response.json();
+    } catch (error) {
+        info = null;
+    }
+
+    if (info !== null && typeof info === "object" && "error" in info && typeof info.error === "string" && info.error.trim() !== "") {
+        throw new Error(info.error)
+    }
+    
+    throw new Error(fallbackMessage)
+}
 export const deleteProduct = async (productId: number): Promise<void> => {
     const response = await fetch(
         `http://localhost:3001/products/${productId}`,
@@ -9,7 +24,7 @@ export const deleteProduct = async (productId: number): Promise<void> => {
     );
 
     if (!response.ok) {
-        throw new Error("Failed to delete product");
+        await httpError(response , "Failed to delete product");
     }
 };
 
@@ -20,7 +35,7 @@ export const getProducts = async (search: string, page: number, limit: number, s
     })
 
     if (!response.ok) {
-        throw new Error("Failed to get products")
+        await httpError(response , "Failed to get products")
     }
 
     const result: ProductsResponse = await response.json();
@@ -39,8 +54,9 @@ export const createProduct = async (data: CreateProductInput): Promise<Product> 
     });
 
     if (!response.ok) {
-        throw new Error("Failed to create product");
+       await httpError(response , "Failed to create product");
     }
+
 
     return await response.json()
 }
@@ -58,7 +74,7 @@ export const updateProduct = async (productId: number, price: number): Promise<P
     })
 
     if (!response.ok) {
-        throw new Error("Failed to update product");
+       await httpError(response , "Failed to update product");
     }
 
     return await response.json();
