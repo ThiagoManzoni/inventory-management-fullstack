@@ -2,6 +2,9 @@
 import { useRef, useState } from "react";
 import type { SubmitEvent } from "react";
 import { createProduct } from "../services/productService";
+import { ErrorMessage } from "./ErrorMessage";
+import { Button } from "../components/Button";
+
 export type ProductFormProps = {
     onProductCreated: () => void;
 };
@@ -45,15 +48,15 @@ export const ProductForm = ({ onProductCreated }: ProductFormProps) => {
         }
 
         const product = {
-            name : name.trim(),
-            price : numericPrice,
+            name: name.trim(),
+            price: numericPrice,
         }
 
         submittingRef.current = true;
         setIsSubmitting(true);
 
         try {
-            
+
             await createProduct(product);
 
             setName("");
@@ -94,11 +97,9 @@ export const ProductForm = ({ onProductCreated }: ProductFormProps) => {
                     {priceError && <p>{priceError}</p>}
                 </div>
 
-                <button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Creating product..." : "Create Product"}
-                </button>
+                <Button type = "submit" disabled = {isSubmitting} isLoading = {isSubmitting} label = "Create Product" loadingLabel = "Creating product..."></Button>
 
-                {error && <p>{error}</p>}
+                {error && <ErrorMessage message={error}></ErrorMessage>}
             </form>
         </div>
     );

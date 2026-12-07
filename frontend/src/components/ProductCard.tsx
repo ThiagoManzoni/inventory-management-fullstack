@@ -2,6 +2,8 @@ import type { Product } from "../types/product";
 import { useState } from "react";
 import { ProductEditForm } from "./ProductEditForm";
 import { deleteProduct } from "../services/productService";
+import { ErrorMessage } from "./ErrorMessage";
+import { Button } from "../components/Button";
 
 type ProductCardProps = {
     product: Product;
@@ -27,17 +29,17 @@ function ProductCard({ product, onProductUpdated, onProductDeleted }: ProductCar
         setIsSubmittingDelete(true)
 
         try {
-            
+
             await deleteProduct(product.id)
 
             console.log("Product deleted successfully");
 
             onProductDeleted();
         } catch (error) {
-            setDeleteError (
+            setDeleteError(
                 error instanceof Error
-                ? error.message
-                : "An unexpected error occurred "
+                    ? error.message
+                    : "An unexpected error occurred "
             )
         } finally {
             setIsSubmittingDelete(false);
@@ -57,20 +59,16 @@ function ProductCard({ product, onProductUpdated, onProductDeleted }: ProductCar
             <p>Price : {product.price}</p>
             <p>Id : {product.id}</p>
             {!isEditing && !isDeleting && (
-                <button onClick={() => setIsEditing(true)}>
-                    Edit Price
-                </button>
+                <Button label="Edit Price" onClick={() => setIsEditing(true)}></Button>
             )}
             {isEditing && (
                 <div>
                     <ProductEditForm product={product} onProductUpdated={handleProductUpdated}></ProductEditForm>
-                    <button onClick={() => setIsEditing(false)}>Cancel</button>
+                    <Button onClick={() => setIsEditing(false)} label="Cancel"></Button>
                 </div>
             )}
             {!isEditing && !isDeleting && (
-                <button onClick={() => setIsDeleting(true)}>
-                    Delete Product
-                </button>
+                <Button label="Delete Product" onClick={() => setIsDeleting(true)}></Button>
             )}
 
             {isDeleting && (
@@ -78,14 +76,15 @@ function ProductCard({ product, onProductUpdated, onProductDeleted }: ProductCar
                     <h3>Delete {product.name} ?</h3>
 
                     <p>Are you sure you want to delete this product</p>
-                    <button onClick={() => handleDelete()} disabled = {isSubmittingDelete}>{isSubmittingDelete ? "Deleting..." : "Confirm Delete"}</button>
 
-                    <button onClick={() => setIsDeleting(false)} disabled = {isSubmittingDelete}>Cancel</button>
+                    <Button onClick={handleDelete} disabled={isSubmittingDelete} isLoading = {isSubmittingDelete} label="Confirm Delete" loadingLabel="Deleting..."></Button>
+
+                    <Button onClick={() => setIsDeleting(false)} disabled={isSubmittingDelete} label="Cancel"></Button>
 
                 </div>
             )}
 
-            {deleteError && <p>{deleteError}</p>}
+            {deleteError && <ErrorMessage message={deleteError}></ErrorMessage>}
         </div>
     );
 }

@@ -3,6 +3,10 @@ import ProductList from "./components/ProductList"
 import ProductSearch from "./components/ProductSearch";
 import { ProductForm } from "./components/ProductForm";
 import { useProducts } from "./hook/useProduct";
+import { ErrorMessage } from "./components/ErrorMessage";
+import { Panel } from "./components/Panel";
+import { Button } from "./components/Button";
+
 function App() {
 
   const {
@@ -46,30 +50,32 @@ function App() {
 
       {!loading && error && (
         <div>
-          <p>{error}</p>
-          <button onClick={refreshProducts}>Retry</button>
+          <ErrorMessage message={error}></ErrorMessage>
+          <Button onClick={refreshProducts} label="Retry"></Button>
         </div>
       )}
 
       {!loading && !error && (
+
         <div>
 
-        {products.length !== 0 && (
-          <div>
-            <ProductList products={products} onProductUpdated={handleProductUpdated} onProductDeleted={handleProductDeleted}></ProductList>
-          </div>
-        )} 
-
-          {pagination && pagination.totalPages > 0 &&(
-            <Pagination
-              pagination={pagination}
-              onPageChange={changePage}
-            />
+          {products.length !== 0 && (
+            <Panel title="Products">
+              <ProductList products={products} onProductUpdated={handleProductUpdated} onProductDeleted={handleProductDeleted}></ProductList>
+              {pagination && pagination.totalPages > 0 && (
+                <Pagination
+                  pagination={pagination}
+                  onPageChange={changePage}
+                />
+              )}
+            </Panel>
           )}
+
         </div>
       )}
-
-      <ProductForm onProductCreated={handleProductCreated}></ProductForm>
+      <Panel title="Create Product">
+        <ProductForm onProductCreated={handleProductCreated}></ProductForm>
+      </Panel>
 
     </main>
   );

@@ -2,6 +2,9 @@ import { useState } from "react";
 import type { Product } from "../types/product";
 import type { SubmitEvent } from "react";
 import { updateProduct } from "../services/productService";
+import { ErrorMessage } from "../components/ErrorMessage";
+import { Button } from "../components/Button";
+
 type ProductEditFormProps = {
     product: Product;
     onProductUpdated: () => void;
@@ -58,10 +61,10 @@ export const ProductEditForm = ({ product, onProductUpdated }: ProductEditFormPr
                 <input type="text" value={newPrice} onChange={(event) => setNewPrice(event.target.value)} />
 
                 {priceError && (<p>{priceError}</p>)}
-                <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Saving..." : "Save Changes"}</button>
+                <Button type="submit" disabled = {isSubmitting} isLoading = {isSubmitting} label="Save Changes" loadingLabel="Saving..."></Button>
             </form>
 
-            {error && (<p>{error}</p>)}
+            {error && (<ErrorMessage message = {error}></ErrorMessage>)}
         </div>
     );
 };
