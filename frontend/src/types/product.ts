@@ -22,3 +22,11 @@ export type CreateProductInput = {
     name : string ;
     price : number;
 }
+export type ProductEditFormProps = {
+    product: Product;
+    onProductUpdated: () => void;
+};
+
+export type ProductFormProps = {
+    onProductCreated: () => void;
+};
