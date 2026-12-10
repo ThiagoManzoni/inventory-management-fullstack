@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { Product } from "./types/product";
 import { useProducts } from "./hook/useProduct";
+import { ViewProvider } from "./context/ViewProvider";
 import App from "./App";
 
 vi.mock("./hook/useProduct", () => ({
@@ -90,6 +91,14 @@ const mockProducts: Product[] = [
     }
 ];
 
+const renderApp = () => {
+    return render(
+        <ViewProvider>
+            <App />
+        </ViewProvider>
+    );
+};
+
 describe("App", () => {
     beforeEach(() => {
         vi.resetAllMocks();
@@ -102,7 +111,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         expect(
             screen.getByText("Loading products...")
@@ -124,7 +133,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         expect(
             screen.getByText("Failed to get products")
@@ -149,7 +158,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         fireEvent.click(
             screen.getByRole("button", { name: "Retry" })
@@ -167,7 +176,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         expect(
             screen.getByText("No products found")
@@ -197,7 +206,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         expect(screen.getByText("Keyboard")).toBeInTheDocument();
         expect(screen.getByText("Mouse")).toBeInTheDocument();
@@ -229,7 +238,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         expect(
             screen.queryByTestId("pagination")
@@ -251,7 +260,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         expect(
             screen.getByTestId("pagination")
@@ -276,7 +285,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         fireEvent.click(
             screen.getByRole("button", { name: "Next Page" })
@@ -295,7 +304,7 @@ describe("App", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         fireEvent.change(
             screen.getByPlaceholderText("Search products"),

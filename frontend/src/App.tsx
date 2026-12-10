@@ -6,6 +6,7 @@ import { useProducts } from "./hook/useProduct";
 import { ErrorMessage } from "./components/ErrorMessage";
 import { Panel } from "./components/Panel";
 import { Button } from "./components/Button";
+import { ViewSelector } from "./components/ViewSelector";
 
 function App() {
 
@@ -41,6 +42,8 @@ function App() {
         search={search}
         onSearchChange={changeSearch}
       />
+
+      <ViewSelector></ViewSelector>
 
       {products.length === 0 && !loading && !error && (
         <p>No products found</p>

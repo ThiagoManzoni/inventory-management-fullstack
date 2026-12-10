@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { useProducts } from "./hook/useProduct";
+import { ViewProvider } from "./context/ViewProvider";
 import type { Product } from "./types/product";
 import App from "./App";
 
@@ -61,6 +62,14 @@ const createHookState = (
     ...overrides
 });
 
+const renderApp = () => {
+    return render(
+        <ViewProvider>
+            <App />
+        </ViewProvider>
+    );
+};
+
 describe("App component composition", () => {
     beforeEach(() => {
         vi.resetAllMocks();
@@ -69,7 +78,7 @@ describe("App component composition", () => {
     it("should render products inside the Products panel", () => {
         vi.mocked(useProducts).mockReturnValue(createHookState());
 
-        render(<App />);
+        renderApp();
 
         const heading = screen.getByRole("heading", {
             name: "Products",
@@ -88,7 +97,7 @@ describe("App component composition", () => {
     it("should render pagination inside the Products panel only once", () => {
         vi.mocked(useProducts).mockReturnValue(createHookState());
 
-        render(<App />);
+        renderApp();
 
         const heading = screen.getByRole("heading", {
             name: "Products"
@@ -114,7 +123,7 @@ describe("App component composition", () => {
     it("should render the creation form inside the Create Product panel", () => {
         vi.mocked(useProducts).mockReturnValue(createHookState());
 
-        render(<App />);
+        renderApp();
 
         const heading = screen.getByRole("heading", {
             name: "Create Product",
@@ -147,7 +156,7 @@ describe("App component composition", () => {
             })
         );
 
-        render(<App />);
+        renderApp();
 
         expect(
             screen.getByText("No products found")
