@@ -7,6 +7,8 @@ import { ErrorMessage } from "./components/ErrorMessage";
 import { Panel } from "./components/Panel";
 import { Button } from "./components/Button";
 import { ViewSelector } from "./components/ViewSelector";
+import { ProductSummaryMemo } from "./components/ProductSummaryMemo";
+import { useCallback } from "react";
 
 function App() {
 
@@ -21,18 +23,18 @@ function App() {
     refreshProducts
   } = useProducts();
 
-  const handleProductUpdated = () => {
-    refreshProducts();
-  }
+  const handleProductUpdated = useCallback(() => {
+    refreshProducts()
+  }, [refreshProducts])
 
-  const handleProductCreated = () => {
+  const handleProductCreated = useCallback(() => {
     changePage(1);
     refreshProducts();
-  }
+  }, [changePage ,refreshProducts])
 
-  const handleProductDeleted = () => {
-    refreshProducts();
-  }
+  const handleProductDeleted = useCallback(() => {
+    refreshProducts()
+  }, [refreshProducts])
 
   return (
     <main>
@@ -64,6 +66,7 @@ function App() {
 
           {products.length !== 0 && (
             <Panel title="Products">
+              <ProductSummaryMemo products={products}></ProductSummaryMemo>
               <ProductList products={products} onProductUpdated={handleProductUpdated} onProductDeleted={handleProductDeleted}></ProductList>
               {pagination && pagination.totalPages > 0 && (
                 <Pagination
