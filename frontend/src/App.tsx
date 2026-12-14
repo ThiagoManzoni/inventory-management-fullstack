@@ -9,6 +9,7 @@ import { Button } from "./components/Button";
 import { ViewSelector } from "./components/ViewSelector";
 import { ProductSummaryMemo } from "./components/ProductSummaryMemo";
 import { useCallback } from "react";
+import { InventoryManager } from "./components/InventoryManager";
 
 function App() {
 
@@ -30,7 +31,7 @@ function App() {
   const handleProductCreated = useCallback(() => {
     changePage(1);
     refreshProducts();
-  }, [changePage ,refreshProducts])
+  }, [changePage, refreshProducts])
 
   const handleProductDeleted = useCallback(() => {
     refreshProducts()
@@ -77,8 +78,13 @@ function App() {
             </Panel>
           )}
 
+
         </div>
       )}
+
+      <Panel title="Inventory">
+        <InventoryManager />
+      </Panel>
       <Panel title="Create Product">
         <ProductForm onProductCreated={handleProductCreated}></ProductForm>
       </Panel>
