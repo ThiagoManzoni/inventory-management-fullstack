@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { getProducts } from "../services/productService";
 import type { PaginationInfo, Product, ProductsResponse } from "../types/product";
-
+import { useDebounce } from "./useDebounce";
 export const useProducts = () => {
 
     const [products, setProducts] = useState<Product[]>([]);
@@ -11,17 +11,9 @@ export const useProducts = () => {
     const [pagination, setPagination] = useState<PaginationInfo | null>(null);
     const [refreshKey, setRefreshKey] = useState(0);
     const [search, setSearch] = useState("");
-    const [debouncedSearch, setDebouncedSearch] = useState("");
-    
 
-    useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            setDebouncedSearch(search);
-        }, 500);
 
-        return () => clearTimeout(timeoutId);
-    }, [search]);
-
+   const debouncedSearch = useDebounce(search, 500);
 
     const refreshProducts = () => {
         setRefreshKey((previous) => previous + 1)
