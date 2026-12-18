@@ -10,6 +10,7 @@ import { ViewSelector } from "./components/ViewSelector";
 import { ProductSummaryMemo } from "./components/ProductSummaryMemo";
 import { useCallback } from "react";
 import { InventoryManager } from "./components/InventoryManager";
+import { ProductRegistrationForm } from "./components/ProductRegistrationForm";
 
 function App() {
 
@@ -87,6 +88,10 @@ function App() {
       </Panel>
       <Panel title="Create Product">
         <ProductForm onProductCreated={handleProductCreated}></ProductForm>
+      </Panel>
+
+      <Panel title="Product Validation">
+        <ProductRegistrationForm />
       </Panel>
 
     </main>
