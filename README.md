@@ -1,106 +1,266 @@
-# Inventory Management API
+# Inventory Management — Full Stack Application
 
-A RESTful API for managing products in an inventory system, built with Node.js, Express, and PostgreSQL.
+A full-stack inventory management application built with **React, TypeScript, Node.js, Express, and PostgreSQL**.
 
-## Description
+The project provides a responsive frontend for managing products and a RESTful backend API for performing inventory operations.
 
-Inventory Management API is a backend application designed to manage products through RESTful endpoints.
+It was developed as a practical software engineering project, focusing on clean architecture, reusable components, type safety, asynchronous operations, and automated testing.
 
-The application supports:
+## Features
 
-- Creating new products.
-- Retrieving products with pagination.
-- Retrieving a single product by ID.
-- Updating product prices.
-- Deleting products.
-- Validating incoming data.
-- Handling application errors consistently.
+### Frontend
 
-The project follows a layered architecture that separates HTTP handling, business logic, validation, and database access.
+- Product creation and validation.
+- Product listing and pagination.
+- Product search with debouncing.
+- Product price updates and deletion.
+- Inventory management with React `useReducer`.
+- Reusable UI components and custom hooks.
+- Form validation with TypeScript.
+- Asynchronous submissions with loading, success, and error states.
+- Duplicate submission prevention.
+- API error handling.
+- Grid and list view selection.
+- Performance optimization using `useMemo`, `useCallback`, and `React.memo`.
+- Automated component and hook testing.
 
-## Technologies
+### Backend
 
-- **Node.js** — JavaScript runtime.
-- **Express.js** — REST API framework.
-- **PostgreSQL** — Relational database.
-- **pg** — PostgreSQL client.
-- **dotenv** — Environment variable management.
-- **Vitest** — Unit and integration testing.
-- **Supertest** — HTTP endpoint testing.
+- RESTful API endpoints.
+- Product creation and retrieval.
+- Product price updates.
+- Product deletion.
+- Server-side pagination.
+- Request validation.
+- Centralized error handling.
+- PostgreSQL persistence.
+- Unit and integration testing.
+
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| Database Client | pg |
+| Frontend Testing | Vitest, React Testing Library |
+| Backend Testing | Vitest, Supertest |
+| Version Control | Git, GitHub |
+| Development Tools | Visual Studio Code, Postman |
 
 ## Project Structure
 
 ```text
 inventory-management-api/
-├── src/
-│   ├── config/
-│   │   └── database.js
-│   ├── controllers/
-│   │   └── productController.js
-│   ├── errors/
-│   │   └── AppError.js
-│   ├── middlewares/
-│   │   └── errorHandler.js
-│   ├── repositories/
-│   │   └── productRepository.js
-│   ├── routes/
-│   │   └── productRoutes.js
-│   ├── services/
-│   │   └── productService.js
-│   ├── validators/
-│   │   └── productValidator.js
-│   ├── app.js
-│   └── server.js
-├── tests/
-│   ├── integration/
-│   │   ├── database.integration.test.mjs
-│   │   ├── health.integration.test.mjs
-│   │   └── products.integration.test.mjs
-│   └── unit/
-│       └── productValidator.test.mjs
-├── .env.example
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── errors/
+│   │   ├── middlewares/
+│   │   ├── repositories/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── validators/
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── tests/
+│   │   ├── integration/
+│   │   └── unit/
+│   ├── .env.example
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── hook/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── types/
+│   │   ├── validators/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── package.json
+│   └── vite.config.ts
+│
 ├── .gitignore
-├── package.json
 └── README.md
 ```
 
-## Installation
+The directory tree summarizes the main application layers. Individual source files and test files are omitted for readability.
+
+## Architecture
+
+The application separates presentation, business logic, validation, and data persistence.
+
+### Frontend Architecture
+
+```text
+React Components
+       |
+       v
+Custom Hooks
+       |
+       +----> Validation
+       |
+       v
+API Services
+       |
+       v
+REST API
+```
+
+### Backend Architecture
+
+```text
+HTTP Request
+       |
+       v
+Routes
+       |
+       v
+Controllers
+       |
+       v
+Services
+       |
+       +----> Validators
+       |
+       v
+Repositories
+       |
+       v
+PostgreSQL
+```
+
+This structure promotes maintainability, testability, and separation of concerns.
+
+## Frontend Components
+
+The frontend uses reusable components that separate user interface rendering from application logic.
+
+### Product Management
+
+- `ProductForm` — Product creation.
+- `ProductRegistrationForm` — Validated asynchronous product registration.
+- `ProductList` — Product listing.
+- `ProductSearch` — Product search.
+- `Pagination` — Paginated navigation.
+- `ProductSummaryMemo` — Memoized product statistics.
+
+### Inventory Management
+
+- `InventoryManager` — Inventory state management using `useReducer`.
+- Inventory actions provide a local state-management exercise separate from backend persistence.
+
+### Shared UI
+
+- `Button`
+- `Panel`
+- `ErrorMessage`
+- `ViewSelector`
+
+## Custom React Hooks
+
+### useProducts
+
+Coordinates product retrieval, pagination, searching, and synchronization with the REST API.
+
+### useValidatedProductForm
+
+Manages controlled form fields, validation errors, and form resets.
+
+### useAsyncSubmit
+
+Manages asynchronous operations using reusable state:
+
+- `isSubmitting`
+- `isSuccess`
+- `error`
+
+It also prevents duplicate submissions and provides a status reset function.
+
+### useDebounce
+
+Delays updates to frequently changing values, reducing unnecessary operations during product searches.
+
+### useInventory
+
+Manages inventory-related state transitions through a reducer.
+
+## Form Validation
+
+Product registration uses a reusable TypeScript validator.
+
+| Field | Frontend Validation |
+|---|---|
+| Name | Required, minimum 3 characters |
+| Price | Required, finite number greater than zero |
+| Stock | Required, non-negative safe integer |
+
+Validation is performed before submitting data to the backend.
+
+Server-side validation remains necessary to protect the API independently of the frontend.
+
+## Asynchronous Product Registration
+
+The product registration workflow follows this sequence:
+
+```text
+User completes the form
+          |
+          v
+validateProductForm
+          |
+          v
+useValidatedProductForm
+          |
+          v
+useAsyncSubmit
+          |
+          v
+productService.createProduct
+          |
+          v
+Express REST API
+          |
+          v
+PostgreSQL
+          |
+          v
+Refresh product listing
+```
+
+The submission hook manages loading states, error reporting, successful completion, and duplicate request prevention.
+
+## Getting Started
 
 ### Prerequisites
 
-- Node.js and npm.
-- PostgreSQL.
-- Git.
+- Node.js and npm
+- PostgreSQL
+- Git
 
-### Setup
-
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone <repository-url>
-```
-
-Navigate to the project directory:
-
-```bash
 cd inventory-management-api
 ```
 
-Install dependencies:
+Replace `<repository-url>` with the actual GitHub repository URL.
+
+### 2. Install Backend Dependencies
 
 ```bash
+cd backend
 npm install
 ```
 
-Configure the environment variables and PostgreSQL databases before starting the server.
+### 3. Configure Backend Environment Variables
 
-## Environment Variables
-
-The Express API uses port `3001`, while PostgreSQL is configured to use port `3000`.
-
-### Development Environment
-
-Create a `.env` file in the project root:
+Create a `.env` file inside the `backend` directory.
 
 ```dotenv
 PORT=3001
@@ -111,25 +271,13 @@ DB_USER=postgres
 DB_PASSWORD=your_password
 ```
 
-### Testing Environment
+Update the values to match your PostgreSQL configuration.
 
-Create a `.env.test` file:
+The example uses PostgreSQL port `3000` to match the existing local configuration. PostgreSQL installations commonly use port `5432`, so configure `DB_PORT` according to your environment.
 
-```dotenv
-NODE_ENV=test
-PORT=3001
-DB_HOST=localhost
-DB_PORT=3000
-DB_NAME=inventory_management_test_db
-DB_USER=postgres
-DB_PASSWORD=your_password
-```
+Never commit real credentials or `.env` files.
 
-Replace `your_password` with the password configured for your local PostgreSQL installation.
-
-Never commit real credentials or `.env` files to version control.
-
-## Database Setup
+### 4. Configure PostgreSQL
 
 Create the development database:
 
@@ -137,66 +285,61 @@ Create the development database:
 CREATE DATABASE inventory_management_db;
 ```
 
-Create the test database:
+Create a separate testing database:
 
 ```sql
 CREATE DATABASE inventory_management_test_db;
 ```
 
-Connect to each database separately and execute:
+Apply the database schema required by the current backend implementation.
 
-```sql
-CREATE TABLE products (
-    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    price NUMERIC(12, 2) NOT NULL CHECK (price > 0)
-);
-```
+The backend and frontend must agree on the supported product fields, including stock if stock persistence is enabled.
 
-The development database stores application data.
+### 5. Start the Backend
 
-The test database is used exclusively for automated integration testing.
-
-Integration tests truncate the `products` table before execution. Never store production or important data in the test database.
-
-## Running the Application
-
-Start the Express server:
+From the `backend` directory:
 
 ```bash
 npm start
 ```
 
-The API will be available at:
+The API is configured to run at:
 
 ```text
 http://localhost:3001
 ```
 
-### Health Check
+### 6. Install Frontend Dependencies
 
-```http
-GET /health
+Open another terminal:
+
+```bash
+cd frontend
+npm install
 ```
 
-Expected response:
+### 7. Start the Frontend
 
-```json
-{
-  "status": "ok"
-}
+```bash
+npm run dev
 ```
+
+Open the local URL displayed by Vite in your terminal.
+
+The frontend communicates with the backend through the product API service.
+
+Make sure the API base URL or Vite proxy configuration matches your local backend.
 
 ## API Endpoints
 
-| Method | Endpoint | Description | Success Status |
-|--------|----------|-------------|----------------|
-| GET | `/health` | Check API health | 200 |
-| POST | `/products` | Create a product | 201 |
-| GET | `/products` | Retrieve paginated products | 200 |
-| GET | `/products/:id` | Retrieve a product by ID | 200 |
-| PATCH | `/products/:id` | Update a product price | 200 |
-| DELETE | `/products/:id` | Delete a product | 204 |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | API health check |
+| GET | `/products` | Retrieve paginated products |
+| GET | `/products/:id` | Retrieve a product |
+| POST | `/products` | Create a product |
+| PATCH | `/products/:id` | Update product price |
+| DELETE | `/products/:id` | Delete a product |
 
 ### Create Product
 
@@ -205,7 +348,7 @@ POST /products
 Content-Type: application/json
 ```
 
-Request body:
+Example request:
 
 ```json
 {
@@ -214,28 +357,13 @@ Request body:
 }
 ```
 
-Example response:
+Product stock handling depends on the schema and API contract implemented in the current backend.
 
-```json
-{
-  "id": 1,
-  "name": "Keyboard",
-  "price": "25000.00"
-}
-```
-
-### Retrieve Paginated Products
+### Get Paginated Products
 
 ```http
 GET /products?page=1&limit=10
 ```
-
-Query parameters:
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `page` | Integer | 1 | Page number, starting at 1 |
-| `limit` | Integer | 10 | Products per page, between 1 and 100 |
 
 Example response:
 
@@ -246,88 +374,18 @@ Example response:
       "id": 1,
       "name": "Keyboard",
       "price": "25000.00"
-    },
-    {
-      "id": 2,
-      "name": "Mouse",
-      "price": "15000.00"
     }
   ],
   "pagination": {
     "page": 1,
     "limit": 10,
-    "total": 2,
+    "total": 1,
     "totalPages": 1,
     "hasNextPage": false,
     "hasPreviousPage": false
   }
 }
 ```
-
-### Pagination Metadata
-
-- `page`: Current page number.
-- `limit`: Maximum number of products returned per page.
-- `total`: Total number of registered products.
-- `totalPages`: Total number of available pages.
-- `hasNextPage`: Indicates whether another page exists.
-- `hasPreviousPage`: Indicates whether a previous page exists.
-
-Products are ordered by ID in ascending order.
-
-Pagination is implemented using PostgreSQL `LIMIT` and `OFFSET`.
-
-The offset is calculated using:
-
-```text
-offset = (page - 1) * limit
-```
-
-For example:
-
-```http
-GET /products?page=3&limit=5
-```
-
-The API skips the first 10 products and returns up to five products from the third page.
-
-### Empty Pagination Results
-
-When no products exist, the API returns:
-
-```json
-{
-  "data": [],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total": 0,
-    "totalPages": 0,
-    "hasNextPage": false,
-    "hasPreviousPage": false
-  }
-}
-```
-
-When the requested page exceeds the available pages, the API returns an empty `data` array with HTTP 200.
-
-### Retrieve Product by ID
-
-```http
-GET /products/1
-```
-
-Example response:
-
-```json
-{
-  "id": 1,
-  "name": "Keyboard",
-  "price": "25000.00"
-}
-```
-
-Returns HTTP 404 if the requested product does not exist.
 
 ### Update Product Price
 
@@ -344,178 +402,119 @@ Request body:
 }
 ```
 
-Example response:
-
-```json
-{
-  "id": 1,
-  "name": "Keyboard",
-  "price": "30000.00"
-}
-```
-
 ### Delete Product
 
 ```http
 DELETE /products/1
 ```
 
-Successful response:
-
-```text
-204 No Content
-```
-
-No response body is returned.
-
-## Validation
-
-The API validates incoming data before executing database operations.
-
-| Field | Validation |
-|-------|------------|
-| Product name | Must be a non-empty string |
-| Product price | Must be a finite number greater than zero |
-| Product ID | Must be a positive integer |
-| Page | Must be a positive integer |
-| Limit | Must be an integer between 1 and 100 |
-
-Invalid input returns HTTP 400.
+A successful deletion returns HTTP `204 No Content`.
 
 ## Error Handling
 
-The application uses a custom `AppError` class and centralized Express error middleware.
+The backend uses centralized error handling and application-specific errors.
 
-| Status | Description |
-|--------|-------------|
-| 400 | Invalid request data |
-| 404 | Product not found |
+| HTTP Status | Meaning |
+|---|---|
+| 400 | Invalid request |
+| 404 | Resource not found |
 | 500 | Internal server error |
 
-Example validation error:
-
-```json
-{
-  "error": "Invalid price"
-}
-```
-
-Example resource error:
-
-```json
-{
-  "error": "Product not found"
-}
-```
-
-Unexpected server errors return a generic message to avoid exposing internal implementation details.
-
-## Architecture
-
-The application follows a layered architecture based on separation of concerns.
-
-### Routes
-
-Define API endpoints and associate them with controllers.
-
-### Controllers
-
-Receive HTTP requests, parse route and query parameters, call services, and return HTTP responses.
-
-### Services
-
-Coordinate business operations, validation, and pagination logic.
-
-### Validators
-
-Provide reusable functions for validating product data and pagination parameters.
-
-### Repositories
-
-Execute parameterized SQL queries against PostgreSQL.
-
-### Middlewares
-
-Centralize error handling and HTTP error responses.
-
-### Request Flow
-
-```text
-HTTP Request
-    |
-    v
-Routes
-    |
-    v
-Controllers
-    |
-    v
-Services
-    |
-    +----> Validators
-    |
-    v
-Repositories
-    |
-    v
-PostgreSQL
-```
+The frontend handles failed asynchronous operations and displays relevant error messages.
 
 ## Testing
 
-The application uses Vitest and Supertest for automated testing.
+Automated testing is an important part of this project.
 
-### Run All Tests
+### Frontend Tests
+
+From the `frontend` directory:
 
 ```bash
 npm test
 ```
 
-### Run Unit Tests
+Run the tests once:
 
 ```bash
-npm test -- tests/unit/productValidator.test.mjs
+npx vitest run
 ```
 
-### Run Product Integration Tests
+Run the product registration integration tests:
 
 ```bash
-npm test -- tests/integration/products.integration.test.mjs
+npx vitest run src/components/ProductRegistrationForm.integration.test.tsx
 ```
 
-### Test Coverage Areas
+### Frontend Production Build
 
-The test suite verifies:
+```bash
+npm run build
+```
 
+This executes TypeScript checks and generates the production frontend bundle.
+
+### Backend Tests
+
+From the `backend` directory:
+
+```bash
+npm test
+```
+
+The backend uses unit and integration tests to verify API behavior.
+
+### Testing Coverage Areas
+
+- Product validation.
 - Product creation.
-- Product retrieval.
-- Product retrieval by ID.
-- Product price updates.
-- Product deletion.
-- Product input validation.
-- HTTP 400 and 404 responses.
-- Paginated product retrieval.
-- Pagination metadata.
-- Invalid page and limit parameters.
-- Empty inventory.
-- Requests for pages beyond the available range.
-- Database connectivity.
-- API health.
+- Product retrieval and pagination.
+- Product updates and deletion.
+- REST API errors.
+- React component rendering.
+- Custom hook behavior.
+- Reducer state transitions.
+- Debounced searches.
+- Asynchronous submission states.
+- Duplicate submission prevention.
+- Successful and failed product registration.
 
-Integration tests use the dedicated `inventory_management_test_db` database.
+Backend integration tests should use the dedicated testing database and never production data.
 
-## Development Practices
+## Development Principles
 
-The project applies:
+This project emphasizes:
 
-- Separation of concerns.
-- Layered architecture.
 - Single Responsibility Principle.
-- DRY principles.
-- Test-Driven Development.
-- Parameterized SQL queries.
+- Separation of concerns.
+- Reusable React components.
+- Custom hooks.
+- TypeScript type safety.
+- RESTful API design.
 - Centralized error handling.
-- Automated unit and integration tests.
+- Parameterized SQL queries.
+- Test-Driven Development.
+- Automated regression testing.
+- Maintainable code organization.
+
+## Future Improvements
+
+- Authentication and role-based authorization.
+- Persistent inventory stock management.
+- Product categories and advanced filtering.
+- Inventory movement history.
+- Additional end-to-end testing.
+- Continuous Integration with GitHub Actions.
+- Cloud deployment.
+- Improved user interface and accessibility.
+
+## Project Status
+
+**Active Development**
+
+The application includes a React frontend, an Express backend, PostgreSQL integration, and automated testing.
+
+Additional features and deployment improvements are planned.
 
 ## License
 
