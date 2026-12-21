@@ -1,46 +1,74 @@
 import type { FormEvent } from "react";
 import { useValidatedProductForm } from "../hook/useValidatedProductForm";
-import { useState } from "react";
 import type { ProductFormData } from "../validators/productFormValidator";
-export const ProductRegistrationForm = () => {
+import { useAsyncSubmit } from "../hook/useAsyncSubmit";
+import { createProduct } from "../services/productService";
+import type { ProductFormProps } from "../types/product";
+export const ProductRegistrationForm = ({onProductCreated} : ProductFormProps) => {
 
-    const [isSuccess, setIsSuccess] = useState(false);
     const {
         formData,
         errorsData,
         validateForm,
-        resetForm,
         changeField,
+        resetForm,
     } = useValidatedProductForm()
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const saveProduct = async (data: ProductFormData): Promise<void> => {
+        
+        const price = Number(data.price);
+        const stock = Number(data.stock)
+
+        const product = {
+            name : data.name.trim(),
+            price,
+            stock,
+        }
+
+        await createProduct(product)
+
+        onProductCreated()
+    }
+
+    const {
+        isSuccess,
+        isSubmitting,
+        error,
+        resetStatus,
+        submit,
+    } = useAsyncSubmit<ProductFormData>(saveProduct);
+
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const isValid = validateForm();
 
-        setIsSuccess(isValid);
+        if (!isValid) return;
+
+        await submit(formData);
     };
 
     const handleFieldChange = (field: keyof ProductFormData, value: string) => {
         changeField(field, value);
-        setIsSuccess(false);
+        resetStatus();
     };
 
     const handleReset = () => {
+        resetStatus();
         resetForm();
-        setIsSuccess(false);
     };
+
 
     return (
         <div>
             <form onSubmit={handleSubmit}>
-                <input type="text" value={formData.name} onChange={(event) => handleFieldChange("name", event.target.value)}
+                <input type="text" value={formData.name} disabled={isSubmitting} onChange={(event) => handleFieldChange("name", event.target.value)}
                     placeholder="Insert name"
                 />
                 {errorsData.name && (
                     <p> {errorsData.name}</p>
                 )}
 
-                <input type="text" value={formData.price} onChange={(event) => handleFieldChange("price", event.target.value)}
+                <input type="text" value={formData.price} disabled={isSubmitting} onChange={(event) => handleFieldChange("price", event.target.value)}
                     placeholder="Insert price"
                 />
 
@@ -48,7 +76,7 @@ export const ProductRegistrationForm = () => {
                     <p>{errorsData.price}</p>
                 )}
 
-                <input type="text" value={formData.stock} onChange={(event) => handleFieldChange("stock", event.target.value)}
+                <input type="text" value={formData.stock} disabled={isSubmitting} onChange={(event) => handleFieldChange("stock", event.target.value)}
                     placeholder="Insert stock"
                 />
 
@@ -56,12 +84,16 @@ export const ProductRegistrationForm = () => {
                     <p>{errorsData.stock}</p>
                 )}
 
-                <button type="submit">Submit Product</button>
+                <button type="submit" disabled={isSubmitting} >{isSubmitting ? "Saving..." : "Submit Product"}</button>
 
-                { isSuccess && (
-                    <p>Product validated successfully</p>
+                {isSuccess && (
+                    <p>Product saved successfully</p>
                 )}
-                <button type="button" onClick={handleReset}>Reset Form</button>
+
+                {error && (
+                    <p>{error}</p>
+                )}
+                <button type="button" disabled={isSubmitting} onClick={handleReset}>Reset Form</button>
             </form>
         </div>
     );

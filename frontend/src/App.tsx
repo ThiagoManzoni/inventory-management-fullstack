@@ -91,7 +91,7 @@ function App() {
       </Panel>
 
       <Panel title="Product Validation">
-        <ProductRegistrationForm />
+        <ProductRegistrationForm onProductCreated={handleProductCreated}/>
       </Panel>
 
     </main>
