@@ -6,10 +6,9 @@ type Product = {
     price: number;
 };
 
-const fetchCatalogProducts = async (): Promise<Product[]> => {
-    const controller = new AbortController();
+const fetchCatalogProducts = async ( signal: AbortSignal): Promise<Product[]> => {
 
-    const response = await getProducts("", 1, 10, controller.signal);
+    const response = await getProducts("", 1, 10, signal);
 
     return response.data.map((product) => ({
         id: product.id,

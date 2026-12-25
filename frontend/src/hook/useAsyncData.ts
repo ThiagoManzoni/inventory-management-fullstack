@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-type AsyncFetcher<T> = () => Promise<T>;
+
+type AsyncFetcher<T> = (signal: AbortSignal) => Promise<T>;
 
 export const useAsyncData = <T,>(fetcher: AsyncFetcher<T>) => {
 
@@ -8,6 +9,8 @@ export const useAsyncData = <T,>(fetcher: AsyncFetcher<T>) => {
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
+
+        const controller = new AbortController()
 
         let active = true;
 
@@ -18,14 +21,15 @@ export const useAsyncData = <T,>(fetcher: AsyncFetcher<T>) => {
 
             try {
 
-                const result = await fetcher();
+                const result = await fetcher(controller.signal);
 
-                if (active) {
+                if (active && !controller.signal.aborted) {
                     setData(result);
                 }
 
             } catch (error) {
 
+                if (controller.signal.aborted) {return ;}
                 if (active) {
                     if (error instanceof Error) {
                         setError(error.message);
@@ -36,7 +40,7 @@ export const useAsyncData = <T,>(fetcher: AsyncFetcher<T>) => {
 
             } finally {
 
-                if (active) {
+                if (active && !controller.signal.aborted) {
                     setLoading(false);
                 }
 
@@ -48,6 +52,7 @@ export const useAsyncData = <T,>(fetcher: AsyncFetcher<T>) => {
 
         return () => {
             active = false;
+            controller.abort()
         };
 
     }, [fetcher])
