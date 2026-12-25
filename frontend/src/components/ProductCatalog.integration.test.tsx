@@ -94,4 +94,32 @@ describe("ProductCatalog integration", () => {
             screen.queryByText("Name: Keyboard")
         ).not.toBeInTheDocument();
     });
+
+
+it("should abort the API request when the component unmounts", async () => {
+    let capturedSignal: AbortSignal | undefined;
+
+    getProductsMock.mockImplementation(
+        async (_search, _page, _limit, signal) => {
+            capturedSignal = signal;
+
+            return new Promise<Awaited<ReturnType<typeof getProducts>>>(
+                () => {}
+            );
+        }
+    );
+
+    const { unmount } = render(<ProductCatalog />);
+
+    await waitFor(() => {
+        expect(capturedSignal).toBeDefined();
+    });
+
+    expect(capturedSignal?.aborted).toBe(false);
+
+    unmount();
+
+    expect(capturedSignal?.aborted).toBe(true);
+});
+
 });
